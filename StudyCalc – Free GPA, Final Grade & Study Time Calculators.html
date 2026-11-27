@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>StudyCalc – Free GPA, Final Grade & Study Time Calculators</title>
+<meta name="description" content="Free student calculators: GPA, final exam grade needed, weighted assignment grade and weekly study time. Fast, simple, no sign-up.">
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--text:#1b1f2a;--muted:#5b6475;--line:#e2e6ef;--accent:#4f46e5;--accent-text:#fff;--good:#0f7b4a;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12141c;--card:#1b1e29;--text:#eceef5;--muted:#9aa3b8;--line:#2c3040;--accent:#8b85ff;--accent-text:#12141c;--good:#4ade9b;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#12141c;--card:#1b1e29;--text:#eceef5;--muted:#9aa3b8;--line:#2c3040;--accent:#8b85ff;--accent-text:#12141c;--good:#4ade9b;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{padding:20px 16px 8px;max-width:960px;margin:auto}
+h1{margin:0;font-size:1.6rem}header p{margin:4px 0 0;color:var(--muted)}
+main{max-width:960px;margin:auto;padding:8px 16px 40px}
+nav{display:flex;gap:8px;overflow-x:auto;padding:12px 0}
+nav a{white-space:nowrap;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--text);text-decoration:none;font-weight:600;font-size:.92rem}
+nav a.on{background:var(--accent);color:var(--accent-text);border-color:var(--accent)}
+.layout{display:grid;gap:16px;grid-template-columns:1fr}
+@media(min-width:860px){.layout{grid-template-columns:1fr 300px}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+h2{margin:0 0 4px;font-size:1.3rem}.sub{color:var(--muted);margin:0 0 16px}
+label{display:block;font-size:.85rem;font-weight:600;margin:12px 0 4px}
+input,select{width:100%;padding:10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:inherit}
+.row{display:grid;grid-template-columns:1fr 1fr 1fr 36px;gap:8px;align-items:end;margin-top:8px}
+.row.two{grid-template-columns:1fr 1fr 36px}
+.row label{margin:0 0 4px}
+button{font:inherit;cursor:pointer;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--text);padding:10px 14px;font-weight:600}
+button.primary{background:var(--accent);color:var(--accent-text);border-color:var(--accent)}
+.del{padding:10px 0}
+.actions{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}
+.result{margin-top:18px;padding:16px;border-radius:12px;background:var(--bg);border:1px solid var(--line)}
+.big{font-size:2.2rem;font-weight:800;color:var(--good);line-height:1.1}
+.result p{margin:6px 0 0;color:var(--muted)}
+.ad{border:1px dashed var(--line);color:var(--muted);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:.8rem;text-align:center;min-height:90px;margin:16px 0}
+.side .ad{min-height:250px;margin-top:0}
+.info h3{font-size:1rem;margin:16px 0 4px}.info p{margin:0;color:var(--muted);font-size:.95rem}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.badges{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.badge{font-size:.82rem;padding:5px 10px;border-radius:999px;background:var(--card);border:1px solid var(--line)}
+.tog{padding:6px 10px}
+.msg{margin-top:10px;font-weight:600}
+.share{margin-top:12px;font-size:.85rem;padding:7px 12px}
+.timer{font-size:3.4rem;font-weight:800;text-align:center;font-variant-numeric:tabular-nums;margin:12px 0}
+.pop{position:fixed;top:-30px;font-size:1.5rem;pointer-events:none;z-index:99;animation:fall 1.6s ease-in forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(360deg);opacity:.2}}
+@media (prefers-reduced-motion:reduce){.pop{display:none}}
+footer{max-width:960px;margin:auto;padding:0 16px 32px;color:var(--muted);font-size:.85rem}
+footer a{color:var(--muted)}
+</style>
+</head>
+<body>
+<header>
+<h1>🎓 StudyCalc</h1>
+<p>Free calculators for students. No sign-up, results instantly.</p>
+<div class="badges"><span class="badge" id="streak"></span><span class="badge" id="tip"></span><button class="tog" id="tog" aria-label="Toggle dark mode">🌓</button></div>
+</header>
+<main>
+<nav id="nav"></nav>
+<div class="layout">
+<div>
+<div class="ad" id="ad-top"><!-- Paste ad network code here (leaderboard) -->Ad slot · top banner</div>
+<section class="card" id="calc"></section>
+<div class="ad" id="ad-mid"><!-- Paste ad network code here (in-content) -->Ad slot · in-content</div>
+<section class="card info" id="info"></section>
+</div>
+<aside class="side"><div class="ad"><!-- Paste ad network code here (sidebar) -->Ad slot · sidebar</div></aside>
+</div>
+</main>
+<footer>© StudyCalc · <a href="#about">About</a> · <a href="#privacy">Privacy</a> · Results are estimates; check your school’s own grading policy.</footer>
+
+<script>
+const G={"A+":4,"A":4,"A-":3.7,"B+":3.3,"B":3,"B-":2.7,"C+":2.3,"C":2,"C-":1.7,"D+":1.3,"D":1,"D-":0.7,"F":0};
+const $=s=>document.querySelector(s);
+const num=v=>{const n=parseFloat(v);return isNaN(n)?null:n};
+const f=(n,d=2)=>n.toFixed(d).replace(/\.?0+$/,'');
+const gradeSel=(v="A")=>`<select data-k="g">${Object.keys(G).map(k=>`<option${k===v?' selected':''}>${k}</option>`).join('')}</select>`;
+const rowsOf=(sel)=>[...document.querySelectorAll(sel)];
+
+const T={
+gpa:{name:"GPA Calculator",sub:"Add your courses, letter grades and credits to get your GPA.",
+ faq:["How is GPA calculated?","Each letter grade is converted to grade points, multiplied by the course credits, then the total is divided by total credits."],
+ html:()=>`<div id="rows"></div><div class="actions"><button data-add>+ Add course</button><button class="primary" data-go>Calculate GPA</button></div><div class="result" id="out" hidden></div>`,
+ row:()=>`<div class="row"><div><label>Course</label><input data-k="n" placeholder="e.g. Biology"></div><div><label>Grade</label>${gradeSel()}</div><div><label>Credits</label><input data-k="c" type="number" min="0" step="0.5" value="3"></div><button class="del" data-del aria-label="Remove">✕</button></div>`,
+ run:()=>{let p=0,c=0;rowsOf('#rows .row').forEach(r=>{const cr=num(r.querySelector('[data-k=c]').value);if(cr>0){p+=G[r.querySelector('[data-k=g]').value]*cr;c+=cr}});
+  return c?`<div class="big">${f(p/c)}</div><p>GPA on a 4.0 scale across ${f(c)} credits.</p>`:`<p>Enter at least one course with credits.</p>`}},
+final:{name:"Final Grade Calculator",sub:"Find the score you need on your final exam to reach your target grade.",
+ faq:["How does it work?","Needed score = (target − current × (1 − final weight)) ÷ final weight. Weight is the share of your course grade the final is worth."],
+ html:()=>`<label>Current grade (%)</label><input id="a" type="number" step="0.1" placeholder="e.g. 84">
+ <label>Grade you want in the course (%)</label><input id="b" type="number" step="0.1" placeholder="e.g. 90">
+ <label>Final exam weight (%)</label><input id="w" type="number" step="0.1" placeholder="e.g. 25">
+ <div class="actions"><button class="primary" data-go>Calculate</button></div><div class="result" id="out" hidden></div>`,
+ run:()=>{const a=num($('#a').value),b=num($('#b').value),w=num($('#w').value);
+  if(a==null||b==null||!w||w<=0||w>100)return`<p>Fill in all three fields (weight between 1 and 100).</p>`;
+  const x=(b-a*(1-w/100))/(w/100);
+  const note=x>100?"That’s above 100%, so this target may not be reachable without extra credit.":x<=0?"You already have this grade locked in, even with a 0 on the final.":"Aim for at least this score on your final.";
+  return`<div class="big">${f(Math.max(x,0),1)}%</div><p>${note}</p>`}},
+weighted:{name:"Assignment & Weighted Grade Calculator",sub:"Enter each score and how much it counts to see your overall course grade.",
+ faq:["What if weights don’t add to 100%?","The result is scaled to the weight entered so far, giving your current standing, and the unused weight is shown so you can plan ahead."],
+ html:()=>`<div id="rows"></div><div class="actions"><button data-add>+ Add assignment</button><button class="primary" data-go>Calculate grade</button></div><div class="result" id="out" hidden></div>`,
+ row:()=>`<div class="row two"><div><label>Score (%)</label><input data-k="s" type="number" step="0.1" placeholder="88"></div><div><label>Weight (%)</label><input data-k="w" type="number" step="0.1" placeholder="20"></div><button class="del" data-del aria-label="Remove">✕</button></div>`,
+ run:()=>{let t=0,w=0;rowsOf('#rows .row').forEach(r=>{const s=num(r.querySelector('[data-k=s]').value),x=num(r.querySelector('[data-k=w]').value);if(s!=null&&x>0){t+=s*x;w+=x}});
+  return w?`<div class="big">${f(t/w,1)}%</div><p>Current grade based on ${f(w)}% of the course weight. ${w<100?f(100-w)+"% still to come.":""}</p>`:`<p>Enter at least one score with a weight.</p>`}},
+study:{name:"Study Time Calculator",sub:"Estimate how many hours per week you should study based on your course load.",
+ faq:["Where does the estimate come from?","A common guideline is 2–3 hours of study per credit hour each week. Harder courses and higher goals push that toward 3–4."],
+ html:()=>`<label>Total credit hours this term</label><input id="c" type="number" min="1" value="15">
+ <label>Course difficulty</label><select id="d"><option value="2">Easy (2 hrs/credit)</option><option value="2.5" selected>Average (2.5 hrs/credit)</option><option value="3">Hard (3 hrs/credit)</option><option value="4">Very hard (4 hrs/credit)</option></select>
+ <label>Study days per week</label><input id="n" type="number" min="1" max="7" value="5">
+ <div class="actions"><button class="primary" data-go>Calculate</button></div><div class="result" id="out" hidden></div>`,
+ run:()=>{const c=num($('#c').value),d=num($('#d').value),n=num($('#n').value);
+  if(!c||c<=0||!n||n<1)return`<p>Enter valid credits and study days.</p>`;
+  const h=c*d;return`<div class="big">${f(h,1)} hrs/week</div><p>About ${f(h/n,1)} hours per study day over ${n} days. Add ${f(c*d+c,0)} hours total if you count class time.</p>`}},
+convert:{name:"Grade Converter",sub:"Turn a percentage into a letter grade and GPA points.",
+ faq:["Is every school the same?","This uses the common US scale (93+ is an A, 90 an A-, and so on). Some schools use different cutoffs, so check your syllabus."],
+ html:()=>`<label>Percentage (%)</label><input id="p" type="number" step="0.1" placeholder="e.g. 87.5"><div class="actions"><button class="primary" data-go>Convert</button></div><div class="result" id="out" hidden></div>`,
+ run:()=>{const p=num($('#p').value);if(p==null||p<0)return`<p>Enter a percentage.</p>`;
+  const s=[[93,"A"],[90,"A-"],[87,"B+"],[83,"B"],[80,"B-"],[77,"C+"],[73,"C"],[70,"C-"],[67,"D+"],[63,"D"],[60,"D-"]];
+  const l=(s.find(x=>p>=x[0])||[0,"F"])[1];return`<div class="big">${l}</div><p>${f(p,1)}% equals ${f(G[l],1)} grade points.</p>`}},
+pomodoro:{name:"Pomodoro Timer",sub:"Study in focused 25-minute sprints with short breaks. Great for beating procrastination.",
+ faq:["What is the Pomodoro method?","Work for 25 minutes, rest for 5, and after four rounds take a longer break. The short deadline makes it easier to start and stay focused."],
+ html:()=>`<div class="timer" id="pt">25:00</div><p class="sub" id="pm" style="text-align:center">Focus session</p><div class="actions" style="justify-content:center"><button class="primary" onclick="pomo('go')">Start / Pause</button><button onclick="pomo('reset')">Reset</button><button onclick="pomo('skip')">Skip</button></div><p class="msg" id="ps" style="text-align:center">Sessions completed: 0</p>`,
+ run:()=>""},
+cumulative:{name:"Cumulative GPA Calculator",sub:"Combine your past GPA with this semester to see your new overall GPA.",
+ faq:["What is cumulative GPA?","It is the credit-weighted average of every semester so far, not a simple average of semester GPAs."],
+ html:()=>`<label>Current cumulative GPA</label><input id="g1" type="number" step="0.01" placeholder="3.20"><label>Credits completed so far</label><input id="c1" type="number" placeholder="60"><label>This semester’s GPA</label><input id="g2" type="number" step="0.01" placeholder="3.80"><label>This semester’s credits</label><input id="c2" type="number" placeholder="15"><div class="actions"><button class="primary" data-go>Calculate</button></div><div class="result" id="out" hidden></div>`,
+ run:()=>{const a=num($('#g1').value),b=num($('#c1').value),c=num($('#g2').value),d=num($('#c2').value);
+  if([a,b,c,d].some(x=>x==null||x<0)||b+d<=0)return`<p>Fill in all four fields.</p>`;
+  return`<div class="big">${f((a*b+c*d)/(b+d))}</div><p>New cumulative GPA across ${f(b+d)} credits.</p>`}},
+goal:{name:"GPA Goal Calculator",sub:"Find the GPA you need in your remaining credits to hit a target cumulative GPA.",
+ faq:["How is the required GPA found?","Required GPA = (target × total credits − current GPA × credits done) ÷ credits remaining."],
+ html:()=>`<label>Current cumulative GPA</label><input id="g1" type="number" step="0.01" placeholder="3.20"><label>Credits completed</label><input id="c1" type="number" placeholder="60"><label>Target cumulative GPA</label><input id="g2" type="number" step="0.01" placeholder="3.50"><label>Credits remaining</label><input id="c2" type="number" placeholder="60"><div class="actions"><button class="primary" data-go>Calculate</button></div><div class="result" id="out" hidden></div>`,
+ run:()=>{const a=num($('#g1').value),b=num($('#c1').value),c=num($('#g2').value),d=num($('#c2').value);
+  if([a,b,c,d].some(x=>x==null||x<0)||!d)return`<p>Fill in all four fields.</p>`;
+  const r=(c*(b+d)-a*b)/d;const n=r>4?"That is above a 4.0, so this target is out of reach on this scale. Try a lower goal.":r<=0?"You already meet this goal, whatever you score from here.":"Average at least this GPA in your remaining credits.";
+  return`<div class="big">${f(Math.max(r,0))}</div><p>${n}</p>`}},
+wgpa:{name:"Weighted GPA Calculator",sub:"Add honors and AP bonus points to get your weighted GPA next to your unweighted one.",
+ faq:["How do weighted GPAs work?","Most high schools add 0.5 points for honors and 1.0 for AP or IB classes. Your school may differ."],
+ html:()=>`<div id="rows"></div><div class="actions"><button data-add>+ Add class</button><button class="primary" data-go>Calculate GPA</button></div><div class="result" id="out" hidden></div>`,
+ row:()=>`<div class="row"><div><label>Grade</label>${gradeSel()}</div><div><label>Level</label><select data-k="l"><option value="0">Regular</option><option value="0.5">Honors</option><option value="1">AP / IB</option></select></div><div><label>Credits</label><input data-k="c" type="number" min="0" step="0.5" value="1"></div><button class="del" data-del aria-label="Remove">✕</button></div>`,
+ run:()=>{let w=0,u=0,c=0;rowsOf('#rows .row').forEach(r=>{const cr=num(r.querySelector('[data-k=c]').value);if(cr>0){const g=G[r.querySelector('[data-k=g]').value],l=+r.querySelector('[data-k=l]').value;u+=g*cr;w+=(g>0?g+l:0)*cr;c+=cr}});
+  return c?`<div class="big">${f(w/c)}</div><p>Weighted GPA. Unweighted: ${f(u/c)}.</p>`:`<p>Enter at least one class with credits.</p>`}}
+};
+const GUIDE={
+gpa:`<h3>How to use it</h3><p>List each course with its letter grade and credits, then press Calculate. Example: an A (4.0) in a 3-credit class and a B (3.0) in a 4-credit class gives (12 + 12) ÷ 7 = 3.43.</p><h3>Tips</h3><p>Check whether your school counts +/− grades, and whether repeated courses replace the old grade.</p>`,
+final:`<h3>How to use it</h3><p>Enter your current grade, your target, and how much the final counts. Example: with a 92% now, a 90% goal and a final worth 25%, you need 84% on the exam.</p><h3>Tips</h3><p>If the answer is over 100%, ask your instructor about extra credit or recalculate with a lower target.</p>`,
+weighted:`<h3>How to use it</h3><p>Enter each score and its weight. The calculator multiplies each score by its weight and divides by the total weight. Example: 90% worth 40% and 80% worth 60% gives 84%.</p><h3>Tips</h3><p>Add future work as you go to see how much room you still have to move your grade.</p>`,
+study:`<h3>How to use it</h3><p>Enter your credits and how hard the term feels. A 15-credit load at 2.5 hours per credit is about 37.5 study hours a week.</p><h3>Tips</h3><p>Spread study across several days and use short, focused sessions instead of one long cram.</p>`,
+convert:`<h3>How to use it</h3><p>Type a percentage to see the letter grade and grade points. For example, 87.5% is a B+ worth 3.3 points.</p><h3>Tips</h3><p>Cutoffs vary by school. Use your syllabus if it lists its own scale.</p>`,
+pomodoro:`<h3>How to use it</h3><p>Press Start and work until the timer ends, then take the 5-minute break. After four rounds you get a 15-minute break.</p><h3>Tips</h3><p>Silence your phone, pick one task per session, and write down distractions to deal with later.</p>`,
+cumulative:`<h3>How to use it</h3><p>Enter your overall GPA and credits, then this term’s GPA and credits. Example: 3.20 over 60 credits plus 3.80 over 15 credits gives 3.32.</p><h3>Tips</h3><p>The more credits you have, the less a single semester moves your GPA.</p>`,
+goal:`<h3>How to use it</h3><p>Enter where you are and where you want to be. Example: going from 3.20 to 3.50 over 120 total credits means a 3.80 average across the last 60.</p><h3>Tips</h3><p>If the number is too high, try a more realistic target or plan to retake low-grade courses if your school allows it.</p>`,
+wgpa:`<h3>How to use it</h3><p>Pick a grade and level for each class. Honors adds 0.5 and AP/IB adds 1.0 to passing grades, so an A in AP counts as 5.0.</p><h3>Tips</h3><p>Colleges often recalculate GPAs their own way, so treat this as an estimate.</p>`};
+let P={t:1500,focus:true,iv:null,n:0};
+function pdraw(){const e=$('#pt');if(!e)return;e.textContent=String(Math.floor(P.t/60)).padStart(2,"0")+":"+String(P.t%60).padStart(2,"0");$('#pm').textContent=P.focus?"Focus session":"Break time ☕";$('#ps').textContent="Sessions completed: "+P.n}
+function pomo(a){if(a==="go"){if(P.iv){clearInterval(P.iv);P.iv=null}else P.iv=setInterval(()=>{P.t--;if(P.t<=0)pomo("skip",1);pdraw()},1000)}
+ else if(a==="reset"){clearInterval(P.iv);P.iv=null;P.t=P.focus?1500:300}
+ else{if(P.focus)P.n++;P.focus=!P.focus;P.t=P.focus?1500:(P.n%4?300:900);if(arguments[1]){pop("🎉")}}
+ pdraw()}
+const MSG={gpa:v=>v>=3.5?"Dean’s list territory! 🎉":v>=3?"Solid work. A few more A’s and you’re there.":"Every semester is a fresh chance to move this number up.",
+ final:v=>v>100?"Tough target, so consider talking to your instructor about extra credit.":v>85?"A big ask, but doable with a focused study plan.":"Very doable. Keep your routine steady.",
+ weighted:v=>v>=90?"Excellent standing! 🎉":v>=80?"Looking good. Keep it up.":"Plenty of room to improve with the weight that’s left.",
+ study:()=>"Tip: split it into short sessions with the Pomodoro timer.",convert:()=>"Share it with a classmate who’s doing the math too."};
+function pop(e){for(let i=0;i<24;i++){const s=document.createElement("span");s.className="pop";s.textContent=e||["🎉","⭐","✨","🎓"][i%4];s.style.left=Math.random()*100+"vw";s.style.animationDelay=Math.random()*.5+"s";document.body.appendChild(s);setTimeout(()=>s.remove(),2400)}}
+function enhance(k,o){const b=o.querySelector(".big");if(!b)return;const txt=b.textContent,v=parseFloat(txt);
+ if(!isNaN(v)&&/^[\d.]+/.test(txt)){const suf=txt.replace(/^[\d.]+/,""),d=(txt.split(".")[1]||"").replace(/\D.*/,"").length,t0=performance.now();
+  const tick=n=>{const r=Math.min((n-t0)/700,1);b.textContent=(v*r).toFixed(d)+suf;if(r<1)requestAnimationFrame(tick)};requestAnimationFrame(tick)}
+ const m=MSG[k]&&MSG[k](v);if(m)o.insertAdjacentHTML("beforeend",`<div class="msg">${m}</div>`);
+ o.insertAdjacentHTML("beforeend",`<button class="share">📋 Copy result to share</button>`);
+ o.querySelector(".share").onclick=e=>{const s=T[k].name+": "+txt+" – try it free: "+location.href.split("#")[0]+"#"+k;try{navigator.clipboard.writeText(s);e.target.textContent="✅ Copied!"}catch(x){e.target.textContent="Copy not available"}};
+ if((k==="gpa"&&v>=3.5)||(k==="weighted"&&v>=90))pop()}
+
+function show(){
+  clearInterval(P.iv);P.iv=null;
+  let k=location.hash.slice(1);
+  if(k==="about"||k==="privacy"){return page(k)}
+  if(!T[k])k="gpa";const t=T[k];
+  $('#nav').innerHTML=Object.keys(T).map(i=>`<a href="#${i}" class="${i===k?'on':''}">${T[i].name.replace(' Calculator','')}</a>`).join('');
+  $('#calc').innerHTML=`<h2>${t.name}</h2><p class="sub">${t.sub}</p>${t.html()}`;
+  $('#info').innerHTML=`<h2>About this calculator</h2><h3>${t.faq[0]}</h3><p>${t.faq[1]}</p>${GUIDE[k]||""}`;
+  document.title=t.name+" – StudyCalc";
+  if(t.row){for(let i=0;i<3;i++)$('#rows').insertAdjacentHTML('beforeend',t.row())}
+  $('#calc').onclick=e=>{
+    if(e.target.closest('[data-add]'))$('#rows').insertAdjacentHTML('beforeend',t.row());
+    else if(e.target.closest('[data-del]')){const r=e.target.closest('.row');if(document.querySelectorAll('#rows .row').length>1)r.remove()}
+    else if(e.target.closest('[data-go]')){const o=$('#out');o.innerHTML=t.run();o.hidden=false;enhance(k,o)}
+  };
+}
+function page(k){
+  $('#nav').innerHTML=`<a href="#gpa">← Back to calculators</a>`;
+  $('#info').innerHTML="";
+  $('#calc').onclick=null;
+  $('#calc').innerHTML=k==="about"
+   ?`<h2>About StudyCalc</h2><p class="sub">StudyCalc offers free, simple tools that help students plan their grades and time. Edit this page with your own story.</p>`
+   :`<h2>Privacy Policy</h2><p class="sub">Calculator inputs stay in your browser and are never sent to a server. Our ad partners may use cookies to show ads. Replace this text with a full policy before applying to an ad network.</p>`;
+}
+addEventListener("hashchange",show);show();
+const TIPS=["Tip: Review notes within 24 hours.","Tip: Teach a concept out loud to test it.","Tip: Sleep beats cramming.","Tip: Start with the hardest task.","Tip: Practice problems beat rereading.","Tip: Plan tomorrow tonight.","Tip: Take real breaks from your phone."];
+$('#tip').textContent=TIPS[new Date().getDay()];
+try{const d=new Date().toDateString(),y=new Date(Date.now()-864e5).toDateString();let s=JSON.parse(localStorage.getItem("sc_streak")||"null")||{n:0,d:""};
+ if(s.d!==d){s.n=s.d===y?s.n+1:1;s.d=d;localStorage.setItem("sc_streak",JSON.stringify(s))}
+ $('#streak').textContent="🔥 "+s.n+"-day streak"}catch(e){$('#streak').textContent="🔥 Welcome!"}
+$('#tog').onclick=()=>{const r=document.documentElement,dark=r.dataset.theme?r.dataset.theme==="dark":matchMedia("(prefers-color-scheme:dark)").matches;r.dataset.theme=dark?"light":"dark"};
+</script>
+</body>
+</html>
